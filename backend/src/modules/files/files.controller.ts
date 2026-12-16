@@ -423,7 +423,11 @@ export async function listFileLogs(req: Request, res: Response, next: NextFuncti
 }
 
 // Histórico de UM arquivo: o dono vê quem mexeu no que ele enviou (mesma regra do
-// download). Para o USER sai sem e-mail nem id de quem alterou — só o nome.
+// download). Para o USER sai sem e-mail nem id de quem alterou — só o nome — e só
+// com alteração de verdade: "Aberto" (EDIT/EDIT_OFFICE) daria a impressão de que
+// alguém mexeu (decisão de 16/12/2026). ADMIN/GESTOR veem tudo.
+const ACOES_DE_ALTERACAO = ['REPLACE', 'MODIFIED', 'SAVED_OFFICE'];
+
 export async function listLogsOfFile(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = req.params.id as string;
@@ -439,7 +443,7 @@ export async function listLogsOfFile(req: Request, res: Response, next: NextFunc
     const role = req.user!.role;
     const isPrivileged = role === 'ADMIN' || role === 'GESTOR';
     const logs = await prisma.fileChangeLog.findMany({
-      where: { fileId: id },
+      where: { fileId: id, ...(isPrivileged ? {} : { action: { in: ACOES_DE_ALTERACAO } }) },
       orderBy: { createdAt: 'desc' },
       take: 200,
       select: {

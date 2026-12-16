@@ -185,13 +185,15 @@ async function main() {
     const doOutro = await novoArquivo(outro.id, 'do-outro');
     await registrar(doDono, 'EDIT_OFFICE', '2026-12-01T10:00:00Z');
     await registrar(doDono, 'SAVED_OFFICE', '2026-12-01T10:05:00Z');
+    await registrar(doDono, 'EDIT', '2026-12-01T10:10:00Z');
+    await registrar(doDono, 'MODIFIED', '2026-12-01T10:15:00Z');
     await registrar(doOutro, 'REPLACE', '2026-12-01T11:00:00Z');
 
-    await teste('dono (USER) vê quem alterou o próprio arquivo, do mais novo ao mais antigo, e só dele', async () => {
+    await teste('dono (USER) vê só as alterações de verdade do próprio arquivo (sem "Aberto"), da mais nova à mais antiga', async () => {
       const resp = await chamar(dono, 'GET', `/files/${doDono.id}/logs`);
       assert.equal(resp.status, 200);
       const logs = await resp.json() as Array<Record<string, unknown>>;
-      assert.deepEqual(logs.map((l) => l.action), ['SAVED_OFFICE', 'EDIT_OFFICE']);
+      assert.deepEqual(logs.map((l) => l.action), ['MODIFIED', 'SAVED_OFFICE']);
       assert.ok(logs.every((l) => l.actorName === `${PREFIXO_NOME} gestor` && l.createdAt));
     });
     await teste('para o USER a resposta não traz e-mail nem id de quem alterou', async () => {
@@ -213,6 +215,12 @@ async function main() {
       const logs = await resp.json() as Array<Record<string, unknown>>;
       assert.equal(logs.length, 1);
       assert.equal(logs[0].actorEmail, `${PREFIXO_EMAIL}gestor@gmail.com`);
+    });
+    await teste('GESTOR e ADMIN seguem vendo também quem só abriu', async () => {
+      for (const conta of [gestor, admin]) {
+        const logs = await (await chamar(conta, 'GET', `/files/${doDono.id}/logs`)).json() as Array<Record<string, unknown>>;
+        assert.deepEqual(logs.map((l) => l.action), ['MODIFIED', 'EDIT', 'SAVED_OFFICE', 'EDIT_OFFICE']);
+      }
     });
     await teste('o log GERAL segue fechado para USER (403) e aberto para ADMIN (200)', async () => {
       assert.equal((await chamar(dono, 'GET', '/files/logs')).status, 403);
