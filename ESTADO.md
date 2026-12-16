@@ -2,7 +2,7 @@
 
 Handoff entre PCs. Atualizado em 16/12/2026.
 
-## 16/12/2026 (franc) — MODELO DO CÓDIGO APROVADO; `salas-recorrente` MESCLADA NO `main`; NADA PUBLICADO
+## 16/12/2026 (franc) — MODELO DO CÓDIGO APROVADO; `salas-recorrente` MESCLADA NO `main`; EM PRODUÇÃO
 
 - Modelo de autenticação na Meta com nome novo: **`csp_codigo_verificacao`**, APPROVED (8/8). O antigo
   `csp_codigo_acesso` (recusado) foi apagado, mas a Meta segurou o nome "sendo excluído" por mais de
@@ -12,9 +12,17 @@ Handoff entre PCs. Atualizado em 16/12/2026.
 - Provas locais (banco descartável, WhatsApp mock): cadastro 33, salas 54, segurança 19, autorizações 27,
   benefícios 20, todas exit 0; tsc 0/0; eslint do front 18 (baseline); build ok. A suíte de cadastro
   tem 33 casos (o "34" de 14/11 era erro de contagem).
-- **Falta:** (1) cópia do banco + `update.py` + `deploy_hostinger.py` a partir do `main`, com OK dele;
-  (2) prova real: cadastro e "Esqueci minha senha" no celular dele; (3) ele testar série em Salas e
-  um chamado com aviso pelo 9198-3172.
+- **PUBLICADO ~13h10 (autorizado por ele), a partir do `main`.** Backend: container healthy, `/api/health` 200,
+  `WHATSAPP_PROVIDER=cloud`, as 4 rotas do código respondem 400 a corpo vazio, sem migração pendente. Site:
+  bundle `index-Cx-RfKSK.js` idêntico ao build local.
+- Volta atrás: imagem `servicedeskcsp-csp-backend:pre-codigo-whatsapp-20261216` (`04b5a0222ed4`, a de 23/11);
+  `/root/backups-csp/{dev.db,env.production}.pre-codigo-whatsapp-20261216` (a cópia do banco é de ~1 min
+  DEPOIS da subida; não houve migração). Site antigo: build do commit `c84dfc1`.
+- `update.py` mandava o `.deploy.env` no pacote; agora fica de fora. Há uma cópia de 06/11 em
+  `/root/servicedeskcsp/.deploy.env` (permissão 666) que pode ser apagada.
+- No franc, `update.py` roda com o Python 3.12 (`AppData\Local\Programs\Python\Python312`), que tem paramiko.
+- **Falta:** (1) prova real no celular dele: cadastro e "Esqueci minha senha" (envio do código nunca
+  testado de verdade); (2) ele testar série em Salas e um chamado com aviso pelo 9198-3172.
 
 ## 24/11/2026 (franc) — página `/base` encerrada, EM PRODUÇÃO
 

@@ -36,7 +36,7 @@ if not VPS_KEY and not VPS_PASS:
     sys.exit("ERRO: acesso ao VPS ausente. Crie .deploy.env (copie de .deploy.env.example) com CSP_VPS_KEY=<chave> ou CSP_VPS_PASS=...")
 
 EXCLUDE_DIRS  = {"node_modules", ".git", "dist", "__pycache__"}
-EXCLUDE_FILES = {"dev.db", "dev.db-shm", "dev.db-wal"}
+EXCLUDE_FILES = {".deploy.env", "dev.db", "dev.db-shm", "dev.db-wal"}
 
 def skip(rel):
     parts = rel.replace("\\", "/").split("/")
