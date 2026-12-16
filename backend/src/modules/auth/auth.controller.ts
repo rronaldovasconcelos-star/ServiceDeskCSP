@@ -209,7 +209,7 @@ export async function getMe(req: Request, res: Response): Promise<void> {
 // Código de verificação por WhatsApp (cadastro e redefinição de senha)
 // ---------------------------------------------------------------------------
 // Reativado em 14/11/2026, com a Cloud API da Meta em produção. O código sai
-// pelo template AUTHENTICATION `csp_codigo_acesso` (corpo fixo da Meta + botão
+// pelo template AUTHENTICATION `csp_codigo_verificacao` (corpo fixo da Meta + botão
 // "Copiar código"); no canal de teste (mock) o texto livre é logado no console.
 
 const OTP_LENGTH = 6;

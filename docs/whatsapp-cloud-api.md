@@ -8,7 +8,7 @@
 > (aparece em *Contas de mensagens*; os ids de *Contas do WhatsApp* NÃO servem para a API),
 > `phone_number_id` **`1260063360522360`**, app `Orbit_Automações` `1776423003698378`.
 > Token de system user (RONALDO) fora do git. 7 templates criados em 11/11 (PENDING);
-> `csp_codigo_acesso` removido (OTP saiu em 07/11; a Meta o recusou por categoria) e
+> `csp_codigo_verificacao` removido (OTP saiu em 07/11; a Meta o recusou por categoria) e
 > `csp_chamado_status` ganhou texto fixo depois de `{{3}}` (a Meta recusa variável no fim).
 > O webhook dessa WABA aponta para o Chatwoot (`+553191983172`): resposta a um aviso cai lá.
 > Falta: aprovação → `whatsapp:check` com envio de teste → envs no servidor → `WHATSAPP_PROVIDER=cloud`.
@@ -151,7 +151,7 @@ npm run whatsapp:templates -- --criar # cria os que faltam
 não há risco de o template cadastrado divergir dos parâmetros enviados.
 
 **À mão**, se preferir: *WhatsApp Manager > Modelos de mensagem > Criar modelo*, para cada
-um abaixo, categoria **Utilidade** (exceto `csp_codigo_acesso`, que é **Autenticação**), idioma
+um abaixo, categoria **Utilidade** (exceto `csp_codigo_verificacao`, que é **Autenticação**), idioma
 **Português (BR)**. Cole o corpo **exatamente** como está — a ordem das variáveis é a que o
 código envia.
 
@@ -240,7 +240,7 @@ Acesse o portal para mais informações.
 ```
 Exemplos: `Novo pedido de suprimento` · `Papel A4 (10 resmas) — urgência ALTA, solicitado por Maria Silva`
 
-#### `csp_codigo_acesso` — código de confirmação do telefone (cadastro) e de redefinição de senha
+#### `csp_codigo_verificacao` — código de confirmação do telefone (cadastro) e de redefinição de senha
 
 Categoria **Autenticação** (não Utilidade: em 11/11/2026 a Meta recusou a versão Utilidade com
 `INCORRECT_CATEGORY`). Nesse tipo de modelo o texto é da Meta e não se edita; o que se escolhe é:
@@ -255,7 +255,7 @@ Este código expira em 10 minutos.
 ```
 No envio o código vai duas vezes: no corpo e no botão (`type: button, sub_type: url, index: 0`) —
 é assim que a Graph API representa o botão de copiar. O provider monta isso a partir de
-`template.otpCode` (`CloudApiProvider.otpComponents`). Se o script encontrar um `csp_codigo_acesso`
+`template.otpCode` (`CloudApiProvider.otpComponents`). Se o script encontrar um `csp_codigo_verificacao`
 recusado ou na categoria errada, `--criar` apaga e recria. Modelos de autenticação costumam ser
 aprovados em minutos.
 

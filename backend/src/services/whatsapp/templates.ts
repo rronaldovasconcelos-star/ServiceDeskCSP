@@ -21,7 +21,7 @@ export const TEMPLATE_NAMES = {
   chamadoComentario: 'csp_chamado_comentario',
   lembreteMaterial: 'csp_lembrete_material',
   avisoPortal: 'csp_aviso_portal',
-  codigoAcesso: 'csp_codigo_acesso',
+  codigoAcesso: 'csp_codigo_verificacao',
 } as const;
 
 /**
