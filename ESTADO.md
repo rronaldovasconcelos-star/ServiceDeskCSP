@@ -18,8 +18,8 @@ Handoff entre PCs. Atualizado em 16/12/2026.
 - Volta atrás: imagem `servicedeskcsp-csp-backend:pre-codigo-whatsapp-20261216` (`04b5a0222ed4`, a de 23/11);
   `/root/backups-csp/{dev.db,env.production}.pre-codigo-whatsapp-20261216` (a cópia do banco é de ~1 min
   DEPOIS da subida; não houve migração). Site antigo: build do commit `c84dfc1`.
-- `update.py` mandava o `.deploy.env` no pacote; agora fica de fora. Há uma cópia de 06/11 em
-  `/root/servicedeskcsp/.deploy.env` (permissão 666) que pode ser apagada.
+- `update.py` mandava o `.deploy.env` no pacote; agora fica de fora. A cópia de 06/11 em
+  `/root/servicedeskcsp/.deploy.env` (permissão 666) foi apagada em 16/12 com OK dele.
 - No franc, `update.py` roda com o Python 3.12 (`AppData\Local\Programs\Python\Python312`), que tem paramiko.
 - **Falta:** (1) prova real no celular dele: cadastro e "Esqueci minha senha" (envio do código nunca
   testado de verdade); (2) ele testar série em Salas e um chamado com aviso pelo 9198-3172.
