@@ -17,6 +17,9 @@ Pedido dele: o usuário comum ver se alguém alterou o documento que enviou (só
 - **PUBLICADO em 16/12 à tarde (autorizado por ele):** backend healthy, rota nova 401 sem login; site em
   `index-CyhXiEUl.js`. Volta atrás: imagem e cópias `pre-historico-dono-20261216` (feitas ANTES da subida).
   Publicar o backend de um `git worktree` limpo: a pasta de trabalho manda `backend/uploads/` local no pacote.
+- **Depois, no mesmo dia (decisão dele), EM PRODUÇÃO:** o USER vê só alteração de verdade (REPLACE, MODIFIED,
+  SAVED_OFFICE); as linhas "Aberto" ficam só para ADMIN/GESTOR. Filtro no backend; site sem mudança. Segurança 27
+  verdes. Volta atrás: `pre-historico-so-alteracoes-20261216`.
 - **Falta:** ele conferir com uma conta comum. Visto no print, não mexido: nomes com acento sobem
   embaralhados ("AutorizaÃ§Ã£o…").
 
