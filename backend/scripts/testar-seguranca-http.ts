@@ -19,6 +19,7 @@ import jwt from 'jsonwebtoken';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
 import { prisma } from '../src/lib/prisma.js';
+import { storage } from '../src/services/storage/index.js';
 
 const PREFIXO_EMAIL = 'teste-seg-';
 const PREFIXO_NOME = 'TESTE-SEG';
@@ -37,6 +38,7 @@ async function limpar() {
   await prisma.ticketHistory.deleteMany({ where: { ticketId: { in: tickets.map((t) => t.id) } } });
   await prisma.ticket.deleteMany({ where: { requesterId: { in: ids } } });
   await prisma.verificationCode.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.fileChangeLog.deleteMany({ where: { fileName: { startsWith: PREFIXO_NOME } } });
   await prisma.user.deleteMany({ where: { id: { in: ids } } });
 }
 
@@ -170,6 +172,65 @@ async function main() {
       const r = await fetch(`${base}/health`, { headers: { Origin: env.corsOrigins[0] } });
       assert.equal(r.status, 200);
       assert.equal(r.headers.get('access-control-allow-origin'), env.corsOrigins[0]);
+    });
+
+    console.log('F. Histórico de alterações do arquivo para o dono');
+    const novoArquivo = (ownerId: string, nome: string) => prisma.file.create({
+      data: { originalName: `${PREFIXO_NOME} ${nome}.pdf`, storedName: `${nome}.pdf`, mimeType: 'application/pdf', sizeBytes: 10, storageKey: `teste-seg/${nome}.pdf`, ownerId },
+    });
+    const registrar = (f: { id: string; originalName: string }, action: string, quando: string) => prisma.fileChangeLog.create({
+      data: { fileId: f.id, fileName: f.originalName, action, actorId: gestor.id, actorName: `${PREFIXO_NOME} gestor`, actorEmail: `${PREFIXO_EMAIL}gestor@gmail.com`, oldSize: 10, newSize: 20, createdAt: new Date(quando) },
+    });
+    const doDono = await novoArquivo(dono.id, 'do-dono');
+    const doOutro = await novoArquivo(outro.id, 'do-outro');
+    await registrar(doDono, 'EDIT_OFFICE', '2026-12-01T10:00:00Z');
+    await registrar(doDono, 'SAVED_OFFICE', '2026-12-01T10:05:00Z');
+    await registrar(doOutro, 'REPLACE', '2026-12-01T11:00:00Z');
+
+    await teste('dono (USER) vê quem alterou o próprio arquivo, do mais novo ao mais antigo, e só dele', async () => {
+      const resp = await chamar(dono, 'GET', `/files/${doDono.id}/logs`);
+      assert.equal(resp.status, 200);
+      const logs = await resp.json() as Array<Record<string, unknown>>;
+      assert.deepEqual(logs.map((l) => l.action), ['SAVED_OFFICE', 'EDIT_OFFICE']);
+      assert.ok(logs.every((l) => l.actorName === `${PREFIXO_NOME} gestor` && l.createdAt));
+    });
+    await teste('para o USER a resposta não traz e-mail nem id de quem alterou', async () => {
+      const resp = await chamar(dono, 'GET', `/files/${doDono.id}/logs`);
+      assert.equal(resp.status, 200);
+      const corpo = await resp.text();
+      assert.ok(!corpo.includes('@') && !corpo.includes(gestor.id), corpo);
+    });
+    await teste('USER NÃO vê o histórico de arquivo alheio (403)', async () => {
+      assert.equal((await chamar(dono, 'GET', `/files/${doOutro.id}/logs`)).status, 403);
+    });
+    await teste('histórico sem login → 401; arquivo inexistente → 404', async () => {
+      assert.equal((await chamar(null, 'GET', `/files/${doDono.id}/logs`)).status, 401);
+      assert.equal((await chamar(dono, 'GET', '/files/nao-existe/logs')).status, 404);
+    });
+    await teste('GESTOR vê o histórico de qualquer arquivo, com e-mail', async () => {
+      const resp = await chamar(gestor, 'GET', `/files/${doOutro.id}/logs`);
+      assert.equal(resp.status, 200);
+      const logs = await resp.json() as Array<Record<string, unknown>>;
+      assert.equal(logs.length, 1);
+      assert.equal(logs[0].actorEmail, `${PREFIXO_EMAIL}gestor@gmail.com`);
+    });
+    await teste('o log GERAL segue fechado para USER (403) e aberto para ADMIN (200)', async () => {
+      assert.equal((await chamar(dono, 'GET', '/files/logs')).status, 403);
+      assert.equal((await chamar(admin, 'GET', '/files/logs')).status, 200);
+    });
+    await teste('substituição pelo GESTOR marca o arquivo como editado na lista do dono e entra no histórico', async () => {
+      const form = new FormData();
+      form.append('file', new Blob(['%PDF-1.4 novo'], { type: 'application/pdf' }), 'novo.pdf');
+      const resp = await fetch(`${base}/files/${doDono.id}/replace`, { method: 'POST', headers: { Authorization: `Bearer ${gestor.token}` }, body: form });
+      assert.equal(resp.status, 200);
+      const salvo = (await prisma.file.findUnique({ where: { id: doDono.id } }))!;
+      await storage.delete(salvo.storageKey);
+      const lista = await (await chamar(dono, 'GET', '/files')).json() as Array<Record<string, unknown>>;
+      const f = lista.find((x) => x.id === doDono.id)!;
+      assert.equal(f.lastEditedByName, `${PREFIXO_NOME} gestor`);
+      assert.ok(f.lastEditedAt);
+      const logs = await (await chamar(dono, 'GET', `/files/${doDono.id}/logs`)).json() as Array<Record<string, unknown>>;
+      assert.equal(logs[0].action, 'REPLACE');
     });
   } finally {
     server.close();

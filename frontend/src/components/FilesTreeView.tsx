@@ -38,6 +38,7 @@ interface RowActions {
   onDelete: (f: FileRecord) => void;
   canEditOffice?: (f: FileRecord) => boolean;
   onPreview: (f: FileRecord) => void;
+  onHistory?: (f: FileRecord) => void;
   canReplace?: boolean;
   onReplace?: (f: FileRecord) => void;
   showOwner?: boolean;
@@ -137,6 +138,7 @@ function FileRow({ f, actions }: { f: FileRecord; actions: RowActions }) {
         onReplace={actions.onReplace}
         canEditOffice={actions.canEditOffice?.(f) ?? false}
         onPreview={actions.onPreview}
+        onHistory={actions.onHistory}
       />
     </div>
   );

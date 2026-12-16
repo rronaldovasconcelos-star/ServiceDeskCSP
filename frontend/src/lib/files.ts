@@ -178,22 +178,25 @@ export async function replaceFile(id: string, file: File): Promise<FileRecord> {
 
 export interface FileChangeLogRecord {
   id: string;
-  fileId: string | null;
   fileName: string;
   action: string;
-  actorId: string;
   actorName: string;
-  actorEmail: string;
+  /** Só vem para ADMIN/GESTOR. */
+  actorEmail?: string;
   oldSize: number | null;
   newSize: number | null;
-  oldMime: string | null;
-  newMime: string | null;
   createdAt: string;
 }
 
 /** Busca o log de alterações de arquivos (ADMIN/GESTOR). */
 export async function fetchFileLogs(params?: { fileId?: string; limit?: number }): Promise<FileChangeLogRecord[]> {
   const res = await api.get('/files/logs', { params });
+  return res.data as FileChangeLogRecord[];
+}
+
+/** Histórico de um arquivo específico (dono, ADMIN ou GESTOR). */
+export async function fetchLogsOfFile(id: string): Promise<FileChangeLogRecord[]> {
+  const res = await api.get(`/files/${id}/logs`);
   return res.data as FileChangeLogRecord[];
 }
 

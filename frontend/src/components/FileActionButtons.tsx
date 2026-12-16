@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Eye, FilePenLine, Replace, Trash2 } from 'lucide-react';
+import { Download, Eye, FilePenLine, History, Replace, Trash2 } from 'lucide-react';
 import {
   apiErrorMessage, downloadFile, isPreviewable, markOpenedForEdit,
   officeAppFor, officeLabel, openOfficeSession, type FileRecord,
@@ -15,6 +15,8 @@ interface Props {
   /** dono ou ADMIN/GESTOR: abre no Word/Excel/PowerPoint instalado, salvando direto no portal. */
   canEditOffice?: boolean;
   onPreview: (f: FileRecord) => void;
+  /** Abre o histórico de alterações deste arquivo. */
+  onHistory?: (f: FileRecord) => void;
   size?: number;
 }
 
@@ -24,7 +26,7 @@ interface Props {
  * O "Editar no Google" saiu em 27/10/2026 (decisão do Ronaldo: o Google converte e
  * desconfigura os modelos da escola); o backend continua servindo a rota.
  */
-export default function FileActionButtons({ f, canDelete, onDelete, canReplace, onReplace, canEditOffice, onPreview, size = 16 }: Props) {
+export default function FileActionButtons({ f, canDelete, onDelete, canReplace, onReplace, canEditOffice, onPreview, onHistory, size = 16 }: Props) {
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
@@ -87,6 +89,9 @@ export default function FileActionButtons({ f, canDelete, onDelete, canReplace, 
         />
       )}
       <Button variant="ghost" size="sm" iconOnly onClick={() => downloadFile(f.id, f.originalName)} title="Baixar" aria-label="Baixar" icon={<Download size={size} />} />
+      {onHistory && (
+        <Button variant="ghost" size="sm" iconOnly onClick={() => onHistory(f)} title="Histórico de alterações" aria-label="Histórico de alterações" icon={<History size={size} />} />
+      )}
       {canReplace && onReplace && (
         <Button variant="ghost" size="sm" iconOnly onClick={() => onReplace(f)} title="Substituir arquivo" aria-label="Substituir" icon={<Replace size={size} />} />
       )}

@@ -2,6 +2,21 @@
 
 Handoff entre PCs. Atualizado em 16/12/2026.
 
+## 16/12/2026 tarde (franc) — HISTÓRICO DO ARQUIVO PARA O DONO (usuário comum) — NO `main`, NÃO PUBLICADO
+
+Pedido dele: o usuário comum ver se alguém alterou o documento que enviou (só ADMIN/GESTOR tinham o log).
+- `GET /api/files/:id/logs`: dono, ADMIN e GESTOR; alheio 403. Para USER sai sem e-mail nem id de quem alterou.
+  O log geral `/files/logs` segue só ADMIN/GESTOR.
+- "Meus arquivos" (lista, cartões e árvore): botão do relógio abre o histórico daquele arquivo
+  (`FileHistoryModal`, o mesmo do Repositório).
+- Defeito corrigido: substituir o arquivo APAGAVA a marca "Editado" da lista; agora grava quem e quando.
+  Substituições antigas não ganham o lápis, mas aparecem no histórico.
+- Provas: 7 casos novos em `testar-seguranca-http.ts` (5 vermelhos antes; 26 verdes), 4 mutações mortas, demais
+  suítes verdes, tsc 0/0, Chrome local com USER (tema escuro e 360 px). Sem migração.
+- As suítes usam SEMPRE `backend/prisma/dev.db` (o `DATABASE_URL` não vale para o app): rodar `prisma migrate deploy` nele antes.
+- **Falta:** publicar (backend ANTES do site), com OK dele. Visto no print, não mexido: nomes com acento sobem
+  embaralhados ("AutorizaÃ§Ã£o…").
+
 ## 16/12/2026 (franc) — MODELO DO CÓDIGO APROVADO; `salas-recorrente` MESCLADA NO `main`; EM PRODUÇÃO
 
 - Modelo de autenticação na Meta com nome novo: **`csp_codigo_verificacao`**, APPROVED (8/8). O antigo

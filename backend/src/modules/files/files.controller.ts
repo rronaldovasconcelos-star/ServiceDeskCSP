@@ -313,8 +313,9 @@ export async function replaceFile(req: Request, res: Response, next: NextFunctio
         storageKey: newStorageKey,
         // Arquivo novo no Drive = permissões e baseline de edição on-line novas.
         driveModifiedTime: null,
-        lastEditedAt: null,
-        lastEditedByName: null,
+        // A troca também é alteração: é o que faz o dono ver a marca "Editado" na lista.
+        lastEditedAt: new Date(),
+        lastEditedByName: req.user!.name,
         // originalName, ownerId, classificação e uploadedAt permanecem.
       },
       select: fileSelect,
@@ -414,6 +415,38 @@ export async function listFileLogs(req: Request, res: Response, next: NextFuncti
       where,
       orderBy: { createdAt: 'desc' },
       take: limit,
+    });
+    res.json(logs);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Histórico de UM arquivo: o dono vê quem mexeu no que ele enviou (mesma regra do
+// download). Para o USER sai sem e-mail nem id de quem alterou — só o nome.
+export async function listLogsOfFile(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const id = req.params.id as string;
+    const file = await prisma.file.findUnique({ where: { id }, select: { ownerId: true } });
+    if (!file) {
+      res.status(404).json({ error: 'Arquivo não encontrado' });
+      return;
+    }
+    if (!canAccessFile(file, req.user!)) {
+      res.status(403).json({ error: 'Acesso negado' });
+      return;
+    }
+    const role = req.user!.role;
+    const isPrivileged = role === 'ADMIN' || role === 'GESTOR';
+    const logs = await prisma.fileChangeLog.findMany({
+      where: { fileId: id },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      select: {
+        id: true, fileName: true, action: true, actorName: true,
+        oldSize: true, newSize: true, createdAt: true,
+        ...(isPrivileged ? { actorId: true, actorEmail: true } : {}),
+      },
     });
     res.json(logs);
   } catch (err) {

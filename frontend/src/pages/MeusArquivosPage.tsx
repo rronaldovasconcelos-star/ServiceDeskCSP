@@ -5,6 +5,7 @@ import FileUploader from '../components/FileUploader';
 import FilesTreeView from '../components/FilesTreeView';
 import FileActionButtons from '../components/FileActionButtons';
 import FilePreviewModal from '../components/FilePreviewModal';
+import FileHistoryModal from '../components/FileHistoryModal';
 import PageHeader from '../components/PageHeader';
 import { Button, Card, EmptyState, Field, Notice, Table } from '../components/ui';
 import { useSyncOnFocus } from '../hooks/useSyncOnFocus';
@@ -31,6 +32,7 @@ export default function MeusArquivosPage() {
   const [files, setFiles] = useState<FileRecord[]>([]);
   const [capabilities, setCapabilities] = useState<FileCapabilities | null>(null);
   const [previewTarget, setPreviewTarget] = useState<FileRecord | null>(null);
+  const [historyTarget, setHistoryTarget] = useState<FileRecord | null>(null);
   useEffect(() => { fetchCapabilities().then(setCapabilities).catch(() => setCapabilities(SEM_CAPACIDADES)); }, []);
   const canEditOffice = () => !!capabilities?.editInOffice;
   useSyncOnFocus((f) => setFiles((prev) => prev.map((x) => (x.id === f.id ? f : x))));
@@ -214,7 +216,7 @@ export default function MeusArquivosPage() {
         ) : view === 'arvore' ? (
           files.length === 0
             ? <div className="card">{vazio}</div>
-            : <FilesTreeView files={files} canDelete={canDeleteFile} onDelete={handleDelete} onDownloadFolder={handleZip} canEditOffice={canEditOffice} onPreview={setPreviewTarget} />
+            : <FilesTreeView files={files} canDelete={canDeleteFile} onDelete={handleDelete} onDownloadFolder={handleZip} canEditOffice={canEditOffice} onPreview={setPreviewTarget} onHistory={setHistoryTarget} />
         ) : (
           <>
             <div className="hidden md:block">
@@ -234,7 +236,7 @@ export default function MeusArquivosPage() {
                       {f.lastEditedAt && <PenLine size={12} className="ml-1.5 inline-block align-[-2px] text-(--primary-ink)" aria-label="Editado" />}
                     </td>
                     <td className="text-right whitespace-nowrap">
-                      <FileActionButtons f={f} canDelete={canDeleteFile(f)} onDelete={handleDelete} canEditOffice={canEditOffice()} onPreview={setPreviewTarget} />
+                      <FileActionButtons f={f} canDelete={canDeleteFile(f)} onDelete={handleDelete} canEditOffice={canEditOffice()} onPreview={setPreviewTarget} onHistory={setHistoryTarget} />
                     </td>
                   </tr>
                 ))}
@@ -251,7 +253,7 @@ export default function MeusArquivosPage() {
                       <span className="text-[13px] font-semibold wrap-break-word">{f.originalName}</span>
                     </div>
                     <div className="flex shrink-0 gap-0.5">
-                      <FileActionButtons f={f} canDelete={canDeleteFile(f)} onDelete={handleDelete} canEditOffice={canEditOffice()} onPreview={setPreviewTarget} />
+                      <FileActionButtons f={f} canDelete={canDeleteFile(f)} onDelete={handleDelete} canEditOffice={canEditOffice()} onPreview={setPreviewTarget} onHistory={setHistoryTarget} />
                     </div>
                   </div>
                   <div className="row gap-1.5 text-[11px] text-(--text-2)">
@@ -266,6 +268,7 @@ export default function MeusArquivosPage() {
             </div>
           </>
         )}
+        {historyTarget && <FileHistoryModal file={historyTarget} onClose={() => setHistoryTarget(null)} />}
         {previewTarget && <FilePreviewModal file={previewTarget} onClose={() => setPreviewTarget(null)} />}
       </div>
     </>
