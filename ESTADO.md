@@ -1,6 +1,91 @@
 # ESTADO — Portal de Chamados (Service Desk CSP)
 
-Handoff entre PCs. Atualizado em 14/11/2026.
+Handoff entre PCs. Atualizado em 16/12/2026.
+
+## 16/12/2026 (franc) — MODELO DO CÓDIGO APROVADO; `salas-recorrente` MESCLADA NO `main`; NADA PUBLICADO
+
+- Modelo de autenticação na Meta com nome novo: **`csp_codigo_verificacao`**, APPROVED (8/8). O antigo
+  `csp_codigo_acesso` (recusado) foi apagado, mas a Meta segurou o nome "sendo excluído" por mais de
+  30 min (12 tentativas recusadas); nome novo passou na hora. Onde este arquivo diz `csp_codigo_acesso`
+  daqui para baixo, leia o nome novo.
+- `main` = produção (salas, `/base`) + código por WhatsApp. Daqui em diante publica-se do `main`.
+- Provas locais (banco descartável, WhatsApp mock): cadastro 33, salas 54, segurança 19, autorizações 27,
+  benefícios 20, todas exit 0; tsc 0/0; eslint do front 18 (baseline); build ok. A suíte de cadastro
+  tem 33 casos (o "34" de 14/11 era erro de contagem).
+- **Falta:** (1) cópia do banco + `update.py` + `deploy_hostinger.py` a partir do `main`, com OK dele;
+  (2) prova real: cadastro e "Esqueci minha senha" no celular dele; (3) ele testar série em Salas e
+  um chamado com aviso pelo 9198-3172.
+
+## 24/11/2026 (franc) — página `/base` encerrada, EM PRODUÇÃO
+
+O formulário de coleta de conhecimento da Liz antiga (`frontend/public/base/index.html`) virou um aviso de
+"Formulário encerrado": o webhook `liz-form` do n8n foi desligado no mesmo dia (último envio era de 18/06/2026).
+Publicado do franc com `python deploy_hostinger.py --no-build` a partir da `salas-recorrente` (commit `58561b3`);
+bundle no ar continua `index-IX0k-wON.js`, `/api/health` 200. O token da Hostinger do franc foi renovado no
+`.deploy.env`. Login no portal não testado depois do deploy.
+
+## 23/11/2026 (rrona) — SALAS: reserva recorrente e exclusão definitiva (só ADMIN) — NA BRANCH `salas-recorrente`, NÃO PUBLICADO
+
+Pedido dele: forma de agendamento recorrente e exclusão de agendas para o ADMIN; usuário
+comum continua como está. Decisões dele (23/11): só ADMIN cria série; repetição semanal
+nos dias da semana escolhidos, mesmo horário, até uma data final; data ocupada fica de
+fora e a tela avisa; exclusão = apagar de vez, uma reserva ou a série inteira.
+
+**Por que branch:** `salas-recorrente` nasce de `8c28116`, que é o que está em produção.
+O `main` tem a mais o `677a9b8` (código por WhatsApp), que NÃO pode ser publicado antes
+de o modelo `csp_codigo_acesso` ser aprovado (cadastro responderia 502). Assim as salas
+podem ir ao ar sozinhas. Depois: `git merge salas-recorrente` no `main` (conflito
+esperado só neste arquivo).
+
+**O que mudou**
+- Banco: coluna `ReservaSala.serieId` (migration `20261123190000_add_reserva_sala_serie`,
+  `ADD COLUMN` de propósito — recriar a tabela apagaria os gatilhos anti-conflito).
+- API (todas com `requireRole('ADMIN')`): `POST /api/salas/reservas/recorrente`
+  (`dataInicio`, `dataFim`, `diasSemana` 0=dom…6=sáb, `horaInicio`, `horaFim` em horário de
+  Brasília; responde `{ serieId, criadas, puladas }`, 409 com `puladas` se nenhuma data
+  ficou livre; máximo um ano), `DELETE /api/salas/reservas/:id` (qualquer reserva, em
+  qualquer situação) e `DELETE /api/salas/series/:serieId`. As listas passam a trazer `serieId`.
+- Tela `/salas`, só para ADMIN: caixa "Repetir toda semana" (dias da semana + "Repetir
+  até"), aviso com as datas que ficaram de fora, botões "Excluir" e "Excluir série".
+  USER e GESTOR veem exatamente a tela de antes.
+- Exclusão não deixa histórico no banco: fica uma linha `[salas] … apagada por …` no log
+  do container.
+
+**Provas**
+- `backend/scripts/testar-agendamento-http.ts`: 54 casos verdes (17 novos; 15 estavam
+  vermelhos antes do código). 16 mutações, uma por vez, todas mortas.
+- tsc 0 (back e front), eslint do front 18 (baseline), build OK.
+- Chrome local: ADMIN criou série seg+qua (5 reservas, 1 data pulada por conflito com a
+  reserva de outra pessoa), excluiu uma reserva alheia e a série inteira; conta USER não
+  vê "Repetir" nem "Excluir"; 360 e 414 px sem estouro; console limpo. Tema escuro não conferido.
+
+**23/11 ~22h — BACKEND EM PRODUÇÃO (autorizado por ele); FRONTEND AINDA NÃO.**
+- Cópias antes: `/root/backups-csp/dev.db.pre-salas-recorrente-20261123` e
+  `env.production.pre-salas-recorrente-20261123`.
+- `update.py` rodado do rrona com `py` (Python 3.14, tem paramiko), exit 0. Provado:
+  health 200; as três rotas novas respondem 401 sem token; log do container com
+  `Applying migration 20261123190000_add_reserva_sala_serie`; `WHATSAPP_PROVIDER=cloud`
+  e "canal oficial (Cloud API) ativo" depois da subida.
+- **Defeito do `update.py` achado e corrigido antes de rodar:** ele mandava o
+  `.env.production` LOCAL por cima do do servidor. O do rrona era de julho
+  (`WHATSAPP_PROVIDER=evolution`) e teria derrubado a Cloud API ligada em 12/11 direto no
+  VPS. Agora o `.env.production` nunca vai no pacote; a cópia que vale é a do servidor.
+- Frontend: build de produção pronto (`index-IX0k-wON.js`), mas `deploy_hostinger.py`
+  parou em 401 — o `HOSTINGER_API_TOKEN` do `.deploy.env` do rrona está expirado e esta
+  sessão não tem o MCP de hospedagem. O site segue com o bundle de 07/11
+  (`index-sO94VqcT.js`), que funciona com o backend novo (a API só ganhou campo e rotas).
+  O script exige `VITE_GOOGLE_CLIENT_ID` exportado (vem de `frontend/.env`).
+
+**23/11 ~22h40 — FRONTEND EM PRODUÇÃO.** Ele gerou token novo da Hostinger e pôs no
+`.deploy.env` do rrona; `deploy_hostinger.py` exit 0. Provado pelo que o site serve:
+bundle `index-IX0k-wON.js` com "Repetir toda semana", "Excluir série",
+`reservas/recorrente`, URL da API e Client ID do Google; `/salas`, foto do login e
+`/base` 200; API 200. (Os MCPs da Hostinger deste PC seguem com o token antigo, 401.)
+
+**Falta**
+1. Ele criar e apagar uma série de verdade em produção (Ctrl+Shift+R antes).
+2. Mesclar no `main`. ⚠️ Enquanto o código por WhatsApp não puder ir ao ar, publicar
+   SEMPRE desta branch, não do `main`.
 
 ## 14/11/2026 (rrona) — CÓDIGO POR WHATSAPP DE VOLTA (cadastro e senha) — NO GIT, NÃO PUBLICADO
 
