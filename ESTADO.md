@@ -2,7 +2,7 @@
 
 Handoff entre PCs. Atualizado em 16/12/2026.
 
-## 16/12/2026 tarde (franc) — HISTÓRICO DO ARQUIVO PARA O DONO (usuário comum) — NO `main`, NÃO PUBLICADO
+## 16/12/2026 tarde (franc) — HISTÓRICO DO ARQUIVO PARA O DONO (usuário comum) — EM PRODUÇÃO
 
 Pedido dele: o usuário comum ver se alguém alterou o documento que enviou (só ADMIN/GESTOR tinham o log).
 - `GET /api/files/:id/logs`: dono, ADMIN e GESTOR; alheio 403. Para USER sai sem e-mail nem id de quem alterou.
@@ -14,7 +14,10 @@ Pedido dele: o usuário comum ver se alguém alterou o documento que enviou (só
 - Provas: 7 casos novos em `testar-seguranca-http.ts` (5 vermelhos antes; 26 verdes), 4 mutações mortas, demais
   suítes verdes, tsc 0/0, Chrome local com USER (tema escuro e 360 px). Sem migração.
 - As suítes usam SEMPRE `backend/prisma/dev.db` (o `DATABASE_URL` não vale para o app): rodar `prisma migrate deploy` nele antes.
-- **Falta:** publicar (backend ANTES do site), com OK dele. Visto no print, não mexido: nomes com acento sobem
+- **PUBLICADO em 16/12 à tarde (autorizado por ele):** backend healthy, rota nova 401 sem login; site em
+  `index-CyhXiEUl.js`. Volta atrás: imagem e cópias `pre-historico-dono-20261216` (feitas ANTES da subida).
+  Publicar o backend de um `git worktree` limpo: a pasta de trabalho manda `backend/uploads/` local no pacote.
+- **Falta:** ele conferir com uma conta comum. Visto no print, não mexido: nomes com acento sobem
   embaralhados ("AutorizaÃ§Ã£o…").
 
 ## 16/12/2026 (franc) — MODELO DO CÓDIGO APROVADO; `salas-recorrente` MESCLADA NO `main`; EM PRODUÇÃO
