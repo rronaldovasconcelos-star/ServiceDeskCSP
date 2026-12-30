@@ -69,3 +69,15 @@ const supplyStatusLabels: Record<string, string> = {
 export function SupplyStatusBadge({ status }: { status: string }) {
   return <Pill tom={supplyTom[status] ?? 'muted'} dot>{supplyStatusLabels[status] ?? status}</Pill>;
 }
+
+// Banco de Talentos (espelha lib/talentos.ts STATUS_LABELS).
+const candidatoTom: Record<string, Tom> = {
+  NOVO: 'electric', EM_ANALISE: 'amber', ENTREVISTA: 'violet', APROVADO: 'teal', REPROVADO: 'coral', ARQUIVADO: 'muted',
+};
+const candidatoLabels: Record<string, string> = {
+  NOVO: 'Novo', EM_ANALISE: 'Em análise', ENTREVISTA: 'Entrevista', APROVADO: 'Aprovado', REPROVADO: 'Reprovado', ARQUIVADO: 'Arquivado',
+};
+
+export function CandidatoStatusBadge({ status }: { status: string }) {
+  return <Pill tom={candidatoTom[status] ?? 'muted'} dot>{candidatoLabels[status] ?? status}</Pill>;
+}

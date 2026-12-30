@@ -15,6 +15,7 @@ import holeritesRouter from './modules/holerites/holerites.router.js';
 import beneficiosRouter from './modules/beneficios/beneficios.router.js';
 import salasRouter from './modules/salas/salas.router.js';
 import autorizacoesRouter from './modules/autorizacoes/autorizacoes.router.js';
+import talentosRouter from './modules/talentos/talentos.router.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { env } from './config/env.js';
 
@@ -77,6 +78,7 @@ app.use('/api/holerites', holeritesRouter);
 app.use('/api/beneficios', beneficiosRouter);
 app.use('/api/salas', salasRouter);
 app.use('/api/autorizacoes', autorizacoesRouter);
+app.use('/api/talentos', talentosRouter);
 
 app.use(errorHandler);
 

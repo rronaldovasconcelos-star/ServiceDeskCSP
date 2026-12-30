@@ -110,4 +110,10 @@ export const env = {
   holeriteDriveFolder: optional('HOLERITE_DRIVE_FOLDER', 'Holerites'),
   // Importação automática: o portal olha a pasta a cada N minutos (0 = desligado).
   holeriteDriveIntervalMin: parseInt(optional('HOLERITE_DRIVE_INTERVAL_MIN', '30'), 10),
+
+  // Banco de Talentos (página pública /trabalhe-conosco)
+  // Envios por IP por hora na rota pública; ajustável sem deploy.
+  talentosLimiteEnviosHora: parseInt(optional('TALENTOS_LIMITE_ENVIOS_HORA', '5'), 10),
+  // URL pública do portal (usada no aviso de currículo novo aos admins).
+  publicAppUrl: optional('PUBLIC_APP_URL', 'https://servicedeskcsp.com.br'),
 };

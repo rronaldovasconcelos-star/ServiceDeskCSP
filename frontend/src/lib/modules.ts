@@ -20,6 +20,7 @@ export const MODULES = [
   { key: 'whatsapp', label: 'WhatsApp' },
   { key: 'rh', label: 'RH — Holerites (importar e vincular)' },
   { key: 'autorizacao_imagem', label: 'Autorização de imagem (deve assinar)' },
+  { key: 'talentos', label: 'Banco de Talentos (currículos)' },
 ];
 
 type AccessUser = { role?: string; modules?: string[] } | null | undefined;

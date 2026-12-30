@@ -1,6 +1,30 @@
 # ESTADO — Portal de Chamados (Service Desk CSP)
 
-Handoff entre PCs. Atualizado em 16/12/2026.
+Handoff entre PCs. Atualizado em 29/12/2026.
+
+## 29/12/2026 (rrona) — BANCO DE TALENTOS (currículos) — NO `main`, NÃO PUBLICADO
+
+Pedido dele: guardar currículos no portal, página pública para o candidato enviar (divulgada pelo
+atendimento de IA), acesso interno só para quem o ADMIN liberar, mesmo layout. Decisões dele: áreas
+pedagógicas + administrativas; aviso por WhatsApp só para ADMIN; guarda de 12 meses com aceite LGPD.
+Tudo em `docs/banco-de-talentos.md`.
+- Público: `/trabalhe-conosco` (React, mesma casca do login; `AuthShell` ganhou props opcionais e
+  login/cadastro/redefinir ficaram iguais). PDF até 10 MB, termo versionado, protocolo `TC-XXXXXX`,
+  reenvio por e-mail/telefone atualiza a ficha. QR em `frontend/public/qr-trabalhe-conosco.{png,svg}`.
+- Interno: módulo `talentos` (liberado por pessoa em Usuários; ADMIN sempre), menu Gestão > Banco de
+  Talentos: lista com filtros, favorito, etiquetas, situação (Novo → Em análise → Entrevista →
+  Aprovado/Reprovado/Arquivado), anotações, histórico, PDF, CSV, expirados ocultos; apagar só ADMIN.
+- Anti-spam sem captcha: campo armadilha + `TALENTOS_LIMITE_ENVIOS_HORA` (5/h por IP) + tipo por bytes.
+- Banco: tabelas novas `Candidato` e `CandidatoEvento` (migration só CREATE, roda no boot).
+- Provas: `testar-talentos-http.ts` 27 casos (vermelhos antes) exit 0; 12 mutações mortas; autorizações
+  27, salas 54, segurança 27 verdes; tsc 0/0 nos dois; eslint 18 (baseline); build `index-BAWc20OU.js`;
+  Chrome local (envio, aviso mock, lista/detalhe, Divulgar, claro/escuro, 390/768 px, conta sem módulo
+  barrada).
+- **Falta (com OK dele):** cópia do banco → `update.py` (backend) + `deploy_hostinger.py` (site) do
+  `main`; envio real de teste em produção e apagar pelo ADMIN; validar um reenvio real (Drive apaga o
+  antigo); pôr o link na base da Liz (agente em produção, texto homologado).
+- Armadilha do dia: `VITE_API_URL=/api` no Git Bash vira `C:/Program Files/Git/api` → usar
+  `MSYS_NO_PATHCONV=1`. Vite dev ficou preso na 5173 depois de parar a tarefa (processo filho); usei 5174.
 
 ## 16/12/2026 tarde (franc) — HISTÓRICO DO ARQUIVO PARA O DONO (usuário comum) — EM PRODUÇÃO
 

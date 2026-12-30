@@ -31,6 +31,7 @@ import {
   DoorOpen,
   FileSignature,
   ClipboardCheck,
+  UserSearch,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -81,6 +82,7 @@ const navGroups: NavGroup[] = [
       { to: '/dashboard', label: 'Painel', icon: LayoutDashboard, module: 'dashboard' },
       { to: '/relatorios', label: 'Relatórios', icon: BarChart3, module: 'relatorios' },
       { to: '/users', label: 'Usuários', icon: Users, module: 'users' },
+      { to: '/talentos', label: 'Banco de Talentos', icon: UserSearch, module: 'talentos' },
       { to: '/backups', label: 'Backups', icon: DatabaseBackup, module: 'backups' },
     ],
   },

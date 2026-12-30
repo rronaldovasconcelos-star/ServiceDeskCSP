@@ -1,23 +1,36 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Headset, ShieldCheck, Clock3, AlertCircle, Info } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import DevCredit from './DevCredit';
+
+export interface PontoConfianca { icon: LucideIcon; texto: string }
 
 interface Props {
   children: ReactNode;
+  /** Linha abaixo de "Colégio Santa Paula" na faixa e na foto. Padrão: Central de Suporte. */
+  subtitulo?: string;
+  /** Título grande sobre a foto (telas largas). */
+  tituloFoto?: string;
+  /** Frase abaixo do título da foto. */
+  descricaoFoto?: string;
+  /** Pontos de confiança (foto e abaixo do card). */
+  pontos?: PontoConfianca[];
+  /** Largura máxima do card (px). Padrão 440; formulários longos pedem mais. */
+  larguraCard?: number;
 }
 
-const pontos = [
+const PONTOS_PADRAO: PontoConfianca[] = [
   { icon: Headset, texto: 'Chamados de TI, manutenção e pedagógico' },
   { icon: Clock3, texto: 'Acompanhe cada pedido até a conclusão' },
   { icon: ShieldCheck, texto: 'Acesso só para a equipe do colégio' },
 ];
 
 /** Pontos de confiança (usados na foto em telas largas e abaixo do card nas estreitas). */
-function Pontos() {
+function Pontos({ itens }: { itens: PontoConfianca[] }) {
   return (
     <div className="auth-points">
-      {pontos.map(({ icon: Icon, texto }) => (
+      {itens.map(({ icon: Icon, texto }) => (
         <div key={texto} className="auth-point">
           <span className="icon-tile soft" aria-hidden="true"><Icon size={16} /></span>
           <span>{texto}</span>
@@ -33,7 +46,14 @@ function Pontos() {
  * pontos de confiança) e o card do formulário à direita. Em telas estreitas, a faixa
  * azul-marinho com a marca e o card sobreposto, como antes.
  */
-export default function AuthShell({ children }: Props) {
+export default function AuthShell({
+  children,
+  subtitulo = 'Central de Suporte',
+  tituloFoto = 'Suporte para quem faz a escola acontecer',
+  descricaoFoto = 'Abra chamados, peça suprimentos e acompanhe tudo em um só lugar.',
+  pontos = PONTOS_PADRAO,
+  larguraCard,
+}: Props) {
   return (
     <div className="auth-page">
       <aside className="auth-photo" aria-hidden="true">
@@ -47,13 +67,13 @@ export default function AuthShell({ children }: Props) {
             <img src="/logo.png" alt="" />
             <div>
               <p className="auth-band-name">Colégio Santa Paula</p>
-              <p className="auth-band-sub">Central de Suporte</p>
+              <p className="auth-band-sub">{subtitulo}</p>
             </div>
           </div>
           <div>
-            <h2 className="auth-photo-title">Suporte para quem faz a escola acontecer</h2>
-            <p className="auth-photo-sub">Abra chamados, peça suprimentos e acompanhe tudo em um só lugar.</p>
-            <Pontos />
+            <h2 className="auth-photo-title">{tituloFoto}</h2>
+            <p className="auth-photo-sub">{descricaoFoto}</p>
+            <Pontos itens={pontos} />
             <p className="mt-6"><DevCredit variant="onDark" /></p>
           </div>
         </div>
@@ -64,16 +84,16 @@ export default function AuthShell({ children }: Props) {
           <img src="/logo.png" alt="Colégio Santa Paula" />
           <div>
             <p className="auth-band-name">Colégio Santa Paula</p>
-            <p className="auth-band-sub">Central de Suporte</p>
+            <p className="auth-band-sub">{subtitulo}</p>
           </div>
         </div>
       </header>
 
       <main className="auth-main">
-        <div className="card card-raised auth-card">
+        <div className="card card-raised auth-card" style={larguraCard ? { maxWidth: larguraCard } : undefined}>
           {children}
         </div>
-        <Pontos />
+        <Pontos itens={pontos} />
         <p className="mt-5 text-center lg:hidden"><DevCredit variant="onSurface" /></p>
       </main>
     </div>

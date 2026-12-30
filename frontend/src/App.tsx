@@ -30,6 +30,9 @@ import AgendamentoSalasPage from './pages/AgendamentoSalasPage';
 import AutorizacoesImagemPage from './pages/AutorizacoesImagemPage';
 import AutorizacoesImagemGestaoPage from './pages/AutorizacoesImagemGestaoPage';
 import AlterarSenhaPage from './pages/AlterarSenhaPage';
+import TrabalheConoscoPage from './pages/TrabalheConoscoPage';
+import TalentosPage from './pages/TalentosPage';
+import TalentoDetalhePage from './pages/TalentoDetalhePage';
 
 export default function App() {
   return (
@@ -40,6 +43,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+          <Route path="/trabalhe-conosco" element={<TrabalheConoscoPage />} />
           <Route
             path="/"
             element={
@@ -221,6 +225,22 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['ADMIN', 'GESTOR']}>
                 <Layout><AutorizacoesImagemGestaoPage /></Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/talentos"
+            element={
+              <ProtectedRoute module="talentos">
+                <Layout><TalentosPage /></Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/talentos/:id"
+            element={
+              <ProtectedRoute module="talentos">
+                <Layout><TalentoDetalhePage /></Layout>
               </ProtectedRoute>
             }
           />

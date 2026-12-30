@@ -1113,3 +1113,33 @@ select.field { padding-right: 32px; }
   box-shadow: var(--shadow-sm);
 }
 }
+
+/* ─── Banco de Talentos ─── */
+/* Campo armadilha contra robôs: fora da tela, nunca visível nem focável pelo teclado. */
+.hp-field { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+/* Área de toque para escolher o PDF no celular. */
+.file-drop {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; cursor: pointer; text-align: left;
+  border: 1.5px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text);
+}
+.file-drop:hover, .file-drop:focus-visible { border-color: var(--primary); background: var(--primary-soft); outline: none; }
+.file-drop.has-file { border-style: solid; border-color: var(--primary); }
+.file-drop-title { font-weight: 600; font-size: 13.5px; }
+.file-drop-sub { font-size: 12.5px; color: var(--text-2); }
+.progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--primary); transition: width .2s ease; }
+/* Chips de múltipla escolha (disponibilidade). */
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-check { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); font-size: 13px; cursor: pointer; background: var(--surface); color: var(--text); }
+.chip-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip-check:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.chip-check:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--primary-soft); }
+/* Etiquetas da ficha do candidato. */
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-badge); background: var(--neutral-soft); color: var(--neutral-ink); font-size: 12px; }
+.tag-chip button { display: inline-flex; color: inherit; opacity: .7; }
+.tag-chip button:hover { opacity: 1; }
+.protocolo { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .06em; font-size: 22px; color: var(--text); }
+.fav-btn { color: var(--text-2); display: inline-flex; padding: 4px; border-radius: var(--radius-sm); }
+.fav-btn:hover { color: var(--warning-ink); background: var(--warning-soft); }
+.fav-btn.on { color: var(--warning-ink); }

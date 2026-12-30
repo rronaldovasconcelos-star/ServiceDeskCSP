@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import api from '../lib/api';
+import { formatPhone } from '../lib/telefone';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import AuthShell, { AuthAlert, AuthField, AuthHeading, authInputClass } from '../components/AuthShell';
@@ -15,15 +16,6 @@ type Step = 'form' | 'google-phone' | 'otp' | 'done';
 /** Estado opcional recebido da LoginPage quando o Google exige coleta de telefone. */
 interface GooglePhoneState {
   googlePhone?: { userId: string; name?: string };
-}
-
-/** Formata os dígitos do telefone (sem DDI) como (DD) 9XXXX-XXXX. */
-function formatPhone(digits: string): string {
-  const d = digits.replace(/\D/g, '').slice(0, 11);
-  if (d.length === 0) return '';
-  if (d.length <= 2) return `(${d}`;
-  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
 // Espelha o backend (auth.controller.ts: registerSchema password.min(6); OTP_LENGTH = 6;

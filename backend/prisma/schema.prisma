@@ -449,3 +449,72 @@ model HoleriteMensagem {
   @@index([competencia])
   @@index([colaboradorId])
 }
+
+// ---------------------------------------------------------------------------
+// Banco de Talentos — currículos enviados pela página pública /trabalhe-conosco
+// (ver docs/banco-de-talentos.md). Uma ficha por pessoa: reenvio com o mesmo
+// e-mail ou telefone atualiza a ficha. Guardado por 12 meses (expiraEm); a lista
+// esconde os expirados e só o ADMIN apaga.
+// ---------------------------------------------------------------------------
+
+model Candidato {
+  id                  String   @id @default(cuid())
+  protocolo           String   @unique // TC-XXXXXX, mostrado ao candidato
+  nome                String
+  email               String
+  emailNorm           String // trim + minúsculas, para achar a ficha no reenvio
+  telefone            String // só dígitos, com 55
+  cidade              String
+  uf                  String
+  area                String // chave do catálogo (talentos.catalogo.ts)
+  areasOutras         String   @default("[]") // JSON string[] (até 2)
+  escolaridade        String // chave do catálogo
+  curso               String?
+  previsaoConclusao   String? // "AAAA-MM" quando ainda cursando
+  experienciaResumo   String?
+  disponibilidade     String   @default("[]") // JSON string[]: MANHA | TARDE | NOITE | INTEGRAL
+  linkedin            String?
+  comoSoube           String? // chave do catálogo (fonte)
+  arquivoNome         String
+  storageKey          String
+  sizeBytes           Int
+  sha256              String
+  consentimentoEm     DateTime
+  consentimentoVersao String
+  ipEnvio             String?
+  status              String   @default("NOVO") // NOVO | EM_ANALISE | ENTREVISTA | APROVADO | REPROVADO | ARQUIVADO
+  favorito            Boolean  @default(false)
+  tags                String   @default("[]") // JSON string[]
+  reenvios            Int      @default(0)
+  ultimoEnvioEm       DateTime @default(now())
+  expiraEm            DateTime
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  eventos CandidatoEvento[]
+
+  @@index([status, createdAt])
+  @@index([area])
+  @@index([emailNorm])
+  @@index([telefone])
+  @@index([expiraEm])
+}
+
+// Linha do tempo da ficha, só de acréscimo. Anotações internas são eventos ANOTACAO.
+// Ator em snapshot (sem FK): apagar o usuário não apaga o histórico.
+// tipo: RECEBIDO | REENVIADO | STATUS_ALTERADO | TAGS_ALTERADAS | FAVORITO | ANOTACAO | BAIXOU_PDF
+model CandidatoEvento {
+  id          String   @id @default(cuid())
+  candidatoId String
+  tipo        String
+  detalhe     String?
+  atorId      String? // null quando o ator é o próprio candidato
+  atorNome    String
+  atorEmail   String?
+  ip          String?
+  createdAt   DateTime @default(now())
+
+  candidato Candidato @relation(fields: [candidatoId], references: [id], onDelete: Cascade)
+
+  @@index([candidatoId, createdAt])
+}
