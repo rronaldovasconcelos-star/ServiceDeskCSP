@@ -2,7 +2,21 @@
 
 Handoff entre PCs. Atualizado em 29/12/2026.
 
-## 29/12/2026 (rrona) — BANCO DE TALENTOS (currículos) — NO `main`, NÃO PUBLICADO
+## 29/12/2026 ~22h25 (rrona) — BACKEND DO BANCO DE TALENTOS EM PRODUÇÃO; SITE PARADO NO TOKEN DA HOSTINGER
+
+- Ele autorizou. Cópias antes: `/root/backups-csp/dev.db.pre-banco-talentos-20261229`,
+  `env.production.pre-banco-talentos-20261229`, imagem `servicedeskcsp-csp-backend:pre-banco-talentos-20261229`.
+- `update.py` rodado de um `git worktree` limpo do `main` (`bea31d9`), exit 0. Log do boot: migration
+  `20261229120000_add_banco_talentos` aplicada; container healthy; `/api/health` 200;
+  `/api/talentos/publico/opcoes` 200; `/api/talentos` sem token 401. `.env.production` não foi tocado
+  (o limite de envios fica no padrão 5/h até alguém pôr `TALENTOS_LIMITE_ENVIOS_HORA`).
+- **Site NÃO publicado:** `deploy_hostinger.py` buildou (`index-BAWc20OU.js`) mas a API da Hostinger
+  respondeu 401 "Unauthenticated" → o `HOSTINGER_API_TOKEN` do `.deploy.env` do rrona expirou de novo.
+  Ao renovar o token no hPanel e colar no `.deploy.env`: `py deploy_hostinger.py --no-build` (o zip já
+  está pronto) e conferir que o site serve `index-BAWc20OU.js`. Enquanto isso o site antigo continua
+  funcionando (a API nova é compatível; `/trabalhe-conosco` só existe depois do deploy do site).
+
+## 29/12/2026 (rrona) — BANCO DE TALENTOS (currículos) — NO `main`
 
 Pedido dele: guardar currículos no portal, página pública para o candidato enviar (divulgada pelo
 atendimento de IA), acesso interno só para quem o ADMIN liberar, mesmo layout. Decisões dele: áreas
