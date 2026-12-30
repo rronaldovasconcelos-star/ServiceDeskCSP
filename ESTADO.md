@@ -9,8 +9,8 @@ Handoff entre PCs. Atualizado em 29/12/2026.
   e o parser (`split("=",1)`) levou o comentário junto → 401 "Unauthenticated" mesmo com token bom. Comentário
   movido para a linha de cima (cópia em `%TEMP%\deploy.env.bak-20261229`). Tokens da Hostinger têm 48 chars.
 - **Prova real dele (29/12 ~22h50):** o log do VPS mostra `[talentos] novo TC-AEXD4E` e `[talentos] reenvio TC-AEXD4E`
-  (envio + reenvio em produção, Drive); **aviso chegou no WhatsApp dele** (confirmado por ele). Não há linha `EXCLUÍDO`: a ficha de teste ainda está no banco, para ele apagar
-  pelo ADMIN. **Falta:** apagar a ficha de teste; liberar o módulo para quem for cuidar; link na base da Liz.
+  (envio + reenvio em produção, Drive); **aviso chegou no WhatsApp dele** (confirmado por ele). Ficha de teste apagada por mim a pedido dele (~22h55: arquivo no Drive + registro; banco zerado: 0 fichas, 0 eventos).
+  Módulo já liberado por ele para quem vai cuidar. **Falta só:** link na base da Liz.
 
 ## 29/12/2026 ~22h25 (rrona) — BACKEND DO BANCO DE TALENTOS EM PRODUÇÃO; SITE PARADO NO TOKEN DA HOSTINGER
 
