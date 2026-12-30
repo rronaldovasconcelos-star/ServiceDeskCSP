@@ -2,6 +2,15 @@
 
 Handoff entre PCs. Atualizado em 29/12/2026.
 
+## 29/12/2026 ~22h35 (rrona) — BANCO DE TALENTOS EM PRODUÇÃO (backend e site)
+
+- Site publicado pelo `deploy_hostinger.py --no-build` após ele gerar token novo da Hostinger; o site serve
+  `index-BAWc20OU.js`. Armadilha: ele colou o token no `.deploy.env` com um comentário `# ...` NA MESMA LINHA
+  e o parser (`split("=",1)`) levou o comentário junto → 401 "Unauthenticated" mesmo com token bom. Comentário
+  movido para a linha de cima (cópia em `%TEMP%\deploy.env.bak-20261229`). Tokens da Hostinger têm 48 chars.
+- **Falta:** envio real pela página + aviso no WhatsApp do admin + apagar pelo ADMIN; reenvio real (Drive
+  apaga o antigo); liberar o módulo para quem for cuidar; link na base da Liz.
+
 ## 29/12/2026 ~22h25 (rrona) — BACKEND DO BANCO DE TALENTOS EM PRODUÇÃO; SITE PARADO NO TOKEN DA HOSTINGER
 
 - Ele autorizou. Cópias antes: `/root/backups-csp/dev.db.pre-banco-talentos-20261229`,
